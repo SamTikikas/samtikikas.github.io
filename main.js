@@ -1,4 +1,4 @@
-import { draft, fixed, careful, check, start, TESTS, ASK_FIRST } from './build.js';
+import { draft, fixed, careful, check, start, hurt, TESTS, ASK_FIRST } from './build.js';
 import { plan } from './plan.js';
 const $ = id => document.getElementById(id);
 const still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -86,16 +86,15 @@ const near = (el, fn, margin = '0px') => new IntersectionObserver(([e]) => fn(e.
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
 /* ---------- 1 experience: one request, chosen by the visitor and carried through every layer ---------- */
-let day = 'Tuesday';
 const days = [...document.querySelectorAll('.days button')], NOTE = {
-  ready: 'The screen answers straight away. The work happens underneath.', booked: 'Booked. The screen moved first, then the server agreed.',
-  offline: 'No internet. Now try to book it.', saved: 'Nothing was lost. It’s saved on the phone until the internet is back.', synced: 'Back online, and the booking sent itself. Once.' };
+  ready: 'The screen answers straight away. The work happens underneath.', booked: 'Ordered. The screen moved first, then the server agreed.',
+  offline: 'No internet. Now try to order.', saved: 'Nothing was lost. Your order is saved on the phone until the internet is back.', synced: 'Back online, and your order sent itself. Once.' };
 function phone(s, note = s) {
   $('phone').dataset.s = s; $('pnote').textContent = NOTE[note]; $('net').textContent = $('offline').checked ? 'Offline' : 'Online';
-  $('pstate').textContent = { ready: 'Free', saved: 'Saved, will send', booked: 'Booked' }[s]; $('book').disabled = s !== 'ready'; $('book').textContent = { ready: 'Book it', saved: 'Waiting for internet', booked: 'See you then' }[s];
+  $('pstate').textContent = { ready: '30 minutes away', saved: 'Saved, will send', booked: 'Ordered' }[s]; $('book').disabled = s !== 'ready'; $('book').textContent = { ready: 'Order it', saved: 'Waiting for internet', booked: 'On its way down' }[s];
 }
-days.forEach(b => b.onclick = () => {
-  day = b.textContent; days.forEach(x => x.setAttribute('aria-pressed', x === b)); document.querySelectorAll('[data-day]').forEach(e => { e.textContent = day; });
+days.forEach((b, i) => b.onclick = () => {
+  $('phone').dataset.p = i; days.forEach(x => x.setAttribute('aria-pressed', x === b)); document.querySelectorAll('[data-pizza]').forEach(e => { e.textContent = b.textContent; });
   phone('ready', $('offline').checked ? 'offline' : 'ready');
 });
 $('book').onclick = () => phone($('offline').checked ? 'saved' : 'booked');
@@ -112,8 +111,7 @@ function showTests(fn, tests = TESTS) {
   $('tests').replaceChildren(...r.map(t => { const li = document.createElement('li'); li.className = t.ok === undefined ? '' : t.ok ? 'ok' : 'no'; const m = document.createElement('b'); m.textContent = t.ok === undefined ? 'waiting' : t.ok ? 'pass' : 'FAIL'; const n = document.createElement('span'); n.textContent = t.name; li.append(n, m); return li; }));
   return `${r.filter(t => t.ok).length} of ${r.length} pass.`;
 }
-const twice = () => { const { booking, bank } = start(); draft(booking, bank); draft(booking, bank); return bank.paid.toLocaleString('en-IN'); };
-const ACTS = [() => showTests(), () => showCode(draft), () => { $('tried1').textContent = `${showTests(draft)} Tap twice, and ₹${twice()} goes back instead of ₹500.`; }, () => { showCode(fixed, draft); showTests(); }, () => { $('tried2').textContent = showTests(fixed); }];
+const ACTS = [() => showTests(), () => showCode(draft), () => { $('tried1').textContent = `${showTests(draft)} Tap twice, and ${hurt(draft)[0]}’s pizza disappears too.`; }, () => { showCode(fixed, draft); showTests(); }, () => { $('tried2').textContent = showTests(fixed); }];
 const bossOn = on => { $('boss').classList.toggle('off', !on); $('yes').disabled = $('no').disabled = !on; };
 async function crew(quick = false) {
   const me = ++crewRun; cancel = fixed; [...steps.children].slice(5).forEach(e => e.remove()); $('card').hidden = true; $('boss').hidden = false; $('no').hidden = false; $('askt').textContent = 'Put it live?';
@@ -127,13 +125,13 @@ $('no').onclick = async () => {
   const me = ++crewRun, pause = still.matches ? 0 : 1100; cancel = careful; bossOn(false); $('no').hidden = true; $('askt').textContent = 'Sent back to the team.'; addStep('Builder', 'Waits for a yes before anything happens.'); showCode(careful, fixed); showTests(null, [...TESTS, ASK_FIRST]);
   await wait(pause); if (me !== crewRun) return; addStep('Tester', showTests(careful, [...TESTS, ASK_FIRST])); await wait(pause / 2); if (me !== crewRun) return; $('askt').textContent = 'Changed. Put it live?'; bossOn(true); $('yes').focus({ preventScroll: true });
 };
-const plainCancel = () => { $('cancel').textContent = 'Cancel booking'; $('keep').hidden = true; };
-$('yes').onclick = () => { app = start(); taps = 0; plainCancel(); $('cstate').textContent = 'Booked, ₹500 deposit paid'; $('boss').hidden = true; $('card').hidden = false; $('cancel').focus({ preventScroll: true }); };
+const plainCancel = () => { $('cancel').textContent = 'Cancel my pizza'; $('keep').hidden = true; };
+$('yes').onclick = () => { app = start(); taps = 0; plainCancel(); $('cstate').textContent = `${app.length} pizzas on the list. One is yours.`; $('boss').hidden = true; $('card').hidden = false; $('cancel').focus({ preventScroll: true }); };
 $('cancel').onclick = () => {
-  if (cancel === careful && app.booking.status === 'booked' && $('keep').hidden) { cancel(app.booking, app.bank, false); $('cstate').textContent = 'Are you sure?'; $('cancel').textContent = 'Yes, cancel it'; $('keep').hidden = false; return; }
-  cancel(app.booking, app.bank, true); taps++; plainCancel(); $('cstate').textContent = `Cancelled. ₹${app.bank.paid} sent back${taps > 1 ? `, still only once after ${taps} taps.` : '. Now tap it again.'}`;
+  if (cancel === careful && app.includes('You') && $('keep').hidden) { cancel('You', app, false); $('cstate').textContent = 'Are you sure?'; $('cancel').textContent = 'Yes, cancel it'; $('keep').hidden = false; return; }
+  cancel('You', app, true); taps++; plainCancel(); $('cstate').textContent = taps > 1 ? `${taps} taps, and the other ${app.length} pizzas are safe.` : `Cancelled. ${app.length} pizzas left on the list. Tap it again.`;
 };
-$('keep').onclick = () => { plainCancel(); $('cstate').textContent = 'Still booked. Nothing changed.'; $('cancel').focus({ preventScroll: true }); };
+$('keep').onclick = () => { plainCancel(); $('cstate').textContent = 'Still coming. Nothing changed.'; $('cancel').focus({ preventScroll: true }); };
 $('rerun').onclick = () => { crew(); };
 if (still.matches || $('crew').getBoundingClientRect().top < innerHeight) crew(true); else { crew(true); steps.classList.add('live'); five.forEach(r => r.classList.remove('in')); bossOn(false); let ran = false; near($('crew'), on => { if (on && !ran) { ran = true; crew(); } }, '0px 0px -25% 0px'); }
 
@@ -151,7 +149,7 @@ function showPlan(delay = 420) {
 document.querySelectorAll('[data-m]').forEach(m => { m.onclick = () => { together = m.dataset.m === 'all'; const p = showPlan(), one = plan(false, slow).wait; $('plan-note').textContent = together ? `Same work, ${one - p.wait} seconds sooner. Nothing starts before it’s ready.` : 'Every job waits for the one before it, even when it doesn’t need to.'; }; });
 jobs.forEach(b => { b.onclick = () => {
   const id = b.dataset.j, name = b.querySelector('span').textContent, was = plan(together, slow).wait; slow.has(id) ? slow.delete(id) : slow.add(id); const d = showPlan().wait - was;
-  $('plan-note').textContent = !slow.has(id) ? `“${name}” is back to normal.` : d ? `“${name}” got slower, so the customer waits ${d} ${d === 1 ? 'second' : 'seconds'} longer.` : `“${name}” got slower, and the customer won’t notice. It had time to spare.`;
+  $('plan-note').textContent = !slow.has(id) ? `“${name}” is back to normal.` : d ? `“${name}” got slower, so you wait ${d} ${d === 1 ? 'second' : 'seconds'} longer.` : `“${name}” got slower, and you wouldn’t notice. It had time to spare.`;
 }; });
 showPlan(0); let planSeen = false; near($('plan'), on => { if (on && !planSeen) { planSeen = true; playPlan(plan(together, slow), 150); } }, '0px 0px -25% 0px');
 
@@ -164,12 +162,12 @@ async function machine() {
   const breakIt = id => { if (paused) pause(false); if (sys.break(id)) scene.burst(id); };
   $('chaos').onclick = () => { const up = BREAKABLE.filter(id => !sys.isDown(id)); if (up.length) breakIt(up[Math.random() * up.length | 0]); };
   scene = createScene($('view'), sys, $('labels'), breakIt); scene.paint({ body: '#ffc750', deep: '#ea8a00' }); scene.build(Infinity, true); scene.pearl(null);
-  const size = () => { scene.resize(); const w = box3.clientWidth, h = box3.clientHeight, tall = w / h < .8; scene.want({ target: Object.assign(scene.vec(), { x: 5.6, y: 2, z: 0 }), dist: tall ? 92 : 62 * Math.max(1, 1.95 / (w / h)), ox: 0, oy: tall ? 0 : .02 }); scene.jump(); };
+  const size = () => { scene.resize(); const w = box3.clientWidth, h = box3.clientHeight, tall = w / h < .8; scene.want({ target: Object.assign(scene.vec(), { x: 5.6, y: 2, z: tall ? -2.4 : 0 }), dist: tall ? 104 : 62 * Math.max(1, 1.95 / (w / h)), ox: 0, oy: tall ? 0 : .02 }); scene.jump(); };
   new ResizeObserver(size).observe(box3); size(); box3.classList.add('on'); loop3();
   $('view').addEventListener('webglcontextlost', e => { e.preventDefault(); scene = null; box3.classList.remove('on'); });
 }
 function pause(p) { paused = p; $('pause').textContent = p ? 'Run' : 'Pause'; } pause(paused); $('pause').onclick = () => pause(!paused);
-$('push').onclick = () => { if (!sys || mine) return; pause(false); const n = sys.live.size; sys.arrived++; sys.enter(); mine = [...sys.live].at(-1); pushed = performance.now(); $('push').disabled = true; tell('Yours is the striped one. Follow it.'); };
+$('push').onclick = () => { if (!sys || mine) return; pause(false); const n = sys.live.size; sys.arrived++; sys.enter(); mine = [...sys.live].at(-1); pushed = performance.now(); $('push').disabled = true; scene.topping(document.querySelector('.pizza'), $('phone').dataset.p); tell(`Yours is the ${document.querySelector('.days [aria-pressed=true]').textContent}. Follow it.`); };
 let lastLog = '';
 function loop3() { if (!runOn || !scene) return; prev = performance.now(); requestAnimationFrame(frame3); }
 function frame3(t) {
@@ -177,7 +175,7 @@ function frame3(t) {
   if (!paused) for (let left = dt; left > 0; left -= .02) sys.step(Math.min(left, .02));
   $('n-done').textContent = sys.done; $('n-again').textContent = sys.retried + sys.redone; $('n-lost').textContent = sys.lost;
   const l = sys.log.at(-1); if (l && l.text !== lastLog) { lastLog = l.text; tell(l.text); }
-  if (mine) { const p = scene.where(mine); spin += paused ? 0 : dt * 7; scene.pearl(p && { x: p.x, y: p.y + .35, z: p.z, r: .62, spin }); if (mine.state === 'done') { tell(`Yours arrived safely${mine.tries ? `, after ${mine.tries === 1 ? 'one retry' : mine.tries + ' retries'}` : ''}.`); mine = null; scene.pearl(null); $('push').disabled = false; } }
+  if (mine) { const p = scene.where(mine); spin += paused ? 0 : dt * 7; scene.pearl(p && { x: p.x, y: p.y + .5, z: p.z, r: 1.25, spin }); if (mine.state === 'done') { tell(`Yours arrived safely${mine.tries ? `, after ${mine.tries === 1 ? 'one retry' : mine.tries + ' retries'}` : ''}.`); mine = null; scene.pearl(null); $('push').disabled = false; } }
   scene.draw(dt, [], still.matches, null, mine); requestAnimationFrame(frame3);
 }
 near(box3, on => { if (on) loading ??= machine().catch(e => { console.error(e); tell('This device can’t draw the 3D machine, so here’s a picture of it.'); for (const id of ['push', 'chaos', 'pause']) $(id).hidden = true; document.querySelectorAll('.count').forEach(c => { c.hidden = true; }); }); }, '700px');
@@ -196,7 +194,7 @@ function labDo(what, i) {
   if (still.matches) { for (let n = 0; n < 200; n++) lab.step(.02); view.draw(); } labHud(); // without motion, show the result four seconds later
 }
 document.querySelectorAll('[data-b]').forEach(b => { b.onclick = () => labDo(b.dataset.b); });
-$('nokeys').onchange = () => { const off = $('nokeys').checked; if (lab) lab.keys = !off; $('keynote').textContent = off ? 'No keys now. Lose the bank’s replies and watch people get charged twice.' : 'Keys are back. From here on, a repeat is never charged again.'; };
+$('nokeys').onchange = () => { const off = $('nokeys').checked; if (lab) lab.keys = !off; $('keynote').textContent = off ? 'No order numbers now. Lose the kitchen’s replies and watch the extra pizzas.' : 'The numbers are back. From here on, a repeat is never cooked again.'; };
 async function openLab() {
   const [{ Lab }, { createView }] = await Promise.all([import('./chaos.js'), import('./chaos-view.js')]); await document.fonts.ready;
   lab = new Lab(); lab.keys = !$('nokeys').checked; for (let n = 0; n < 400; n++) lab.step(.02); lab.log.length = 0; view = createView(track, lab, labDo);
@@ -206,7 +204,7 @@ function labRun() { if (labOn && lab && !still.matches) { labPrev = performance.
 function labFrame(t) { if (!labOn) return; let dt = Math.min(.05, Math.max(0, (t - labPrev) / 1000)); labPrev = t; for (; dt > 0; dt -= .02) lab.step(Math.min(dt, .02)); view.draw(); labHud(); requestAnimationFrame(labFrame); }
 near(track, on => { if (on) labLoad ??= openLab().catch(console.error); }, '700px'); near(track, on => { if (on === labOn) return; labOn = on; labRun(); });
 
-const FATE = { again: 'Charged twice. The first payment had worked all along.', stop: 'Paid, but no booking. They’ll call you, and they won’t be happy.', key: 'Charged once, and booked. That’s how I build it.' };
+const FATE = { again: 'Two pizzas arrive. The first order had worked all along.', stop: 'You cook dinner. Then a pizza turns up anyway.', key: 'One pizza, hot and on time. That’s how I build it.' };
 document.querySelectorAll('.choices button').forEach(b => b.onclick = () => { document.querySelectorAll('.choices button').forEach(x => x.setAttribute('aria-pressed', x === b)); $('verdict').textContent = FATE[b.dataset.o]; });
 
 /* ---------- contact: writes an email, sends nothing itself ---------- */

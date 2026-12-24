@@ -56,13 +56,13 @@ export class System {
     if (id[0] === 's') {
       for (const x of n.inside.splice(0)) this.bounce(x.m, n);
       const up = this.servers.filter(s => !s.down).length;
-      this.say(up ? `${NAME[id]} is down. The other ${up === 1 ? 'one takes' : 'two take'} its work.` : 'All servers are down. Requests wait at the door.');
+      this.say(up ? `${NAME[id]} is down. The other ${up === 1 ? 'one takes' : 'two take'} its work.` : 'All servers are down. Orders wait at the door.');
     } else if (id[0] === 'a') {
       if (n.job?.state === 'in') this.putBack(n);
-      this.say(`${NAME[id]} is down. Its task goes back in line.`);
+      this.say(`${NAME[id]} is down. Its order goes back in line.`);
     } else {
       const other = id === 'p' ? 'r' : 'p';
-      if (this.stores[other].down) this.say('Both stores are down. Results wait until one is back.');
+      if (this.stores[other].down) this.say('Both stores are down. Finished orders wait until one is back.');
       else if (this.leader === id) { this.failover = FAILOVER; this.say(`${NAME[id]} is down. The copy is taking over.`); }
       else this.say(`${NAME[id]} is down. Nothing was using it, so nothing changes.`);
     }
@@ -84,7 +84,7 @@ export class System {
     for (const n of [...this.servers, ...this.agents, this.stores.p, this.stores.r]) {
       if (n.down && (n.down -= dt) <= 0) { n.down = 0; this.say(`${NAME[n.id]} restarted by itself.`); }
     }
-    if (this.queueDown && (this.queueDown -= dt) <= 0) { this.queueDown = 0; this.say('The queue is back, with every request still in it.'); }
+    if (this.queueDown && (this.queueDown -= dt) <= 0) { this.queueDown = 0; this.say('The queue is back, with every order still in it.'); }
   }
   fixAll() { this.heal(HEAL + 1); }
   approve() {
@@ -149,7 +149,7 @@ export class System {
 
     if (this.stores[this.leader].down) {
       const other = this.leader === 'p' ? 'r' : 'p';
-      if (!this.stores[other].down && (this.failover -= dt) <= 0) { this.leader = other; this.say(`${NAME[other]} is in charge now. No results were lost.`); }
+      if (!this.stores[other].down && (this.failover -= dt) <= 0) { this.leader = other; this.say(`${NAME[other]} is in charge now. No orders were lost.`); }
     }
     this.gateWait -= dt;
     if (this.gate.length && this.gateWait <= 0 && !this.stores[this.leader].down) {

@@ -1,7 +1,7 @@
 // Works out who starts when. Every job waits only for the jobs it needs. Seconds are illustrative.
 export const JOBS = {
-  calendar: [2, []], customer: [2, []], rule: [1, []], hold: [1, ['calendar']], desk: [1, ['hold']],
-  write: [3, ['calendar', 'customer', 'rule']], check: [2, ['write']], send: [1, ['check', 'hold']],
+  stock: [2, []], address: [2, []], allergy: [1, []], oven: [1, ['stock']], driver: [1, ['oven']],
+  write: [3, ['stock', 'address', 'allergy']], check: [2, ['write']], send: [1, ['check', 'oven']],
 };
 export const SLOWER = 3;
 export function plan(together, slow = new Set()) {

@@ -119,13 +119,15 @@ export function createScene(canvas, sys, labelBox, onBreak) {
     rising = left > 0;
   }
 
-  /* the visitor's own marble carries every colour on the site */
-  const art = document.createElement('canvas'); art.width = 1024; art.height = 512;
-  { const c = art.getContext('2d'); c.fillStyle = '#fffdf6'; c.fillRect(0, 0, 1024, 512);
-    [['#ff7550', 70, 74], ['#ffb11a', 150, 46], ['#3ecb96', 262, 84], ['#62bbff', 352, 40], ['#ff9ccb', 430, 78]].forEach(([col, y, w], n) => {
-      c.strokeStyle = col; c.lineWidth = w; c.beginPath(); for (let x = -20; x <= 1044; x += 8) c.lineTo(x, y + Math.sin(x / 1024 * Math.PI * 4 + n * .5) * 34); c.stroke(); }); }
+  /* the visitor's order rolls through as the pizza they picked: the drawing on the phone, laid on a disc */
+  const art = document.createElement('canvas'); art.width = art.height = 512;
   const skin = new T.CanvasTexture(art); skin.colorSpace = T.SRGBColorSpace; skin.anisotropy = 8;
-  const pearl = new T.Mesh(ball(1, 64), new T.MeshPhysicalMaterial({ map: skin, roughness: .3, clearcoat: .8, clearcoatRoughness: .06, envMapIntensity: .55, color: '#f1ebe4' })); pearl.castShadow = true; pearl.rotation.z = .5; scene.add(pearl);
+  const crust = new T.MeshStandardMaterial({ color: '#e08a2b', roughness: .6 }), pearl = new T.Mesh(new T.CylinderGeometry(1, .92, .26, 56), [crust, new T.MeshStandardMaterial({ map: skin, roughness: .55 }), crust]);
+  pearl.castShadow = true; pearl.rotation.x = .3; scene.add(pearl);
+  function topping(svg, n) {
+    const copy = svg.cloneNode(true); copy.querySelectorAll(`g:not(.p${n})`).forEach(g => g.remove()); copy.setAttribute('width', 512); copy.setAttribute('height', 512); copy.setAttribute('viewBox', '4 4 192 192');
+    const img = new Image(); img.onload = () => { art.getContext('2d').drawImage(img, 0, 0, 512, 512); skin.needsUpdate = true; }; img.src = 'data:image/svg+xml,' + encodeURIComponent(new XMLSerializer().serializeToString(copy));
+  }
 
   /* marbles and debris */
   const MAX = 90, marbles = new T.InstancedMesh(ball(.34, 26), new T.MeshPhysicalMaterial({ roughness: .16, clearcoat: 1, clearcoatRoughness: .08 }), MAX);
@@ -169,7 +171,7 @@ export function createScene(canvas, sys, labelBox, onBreak) {
     vec: () => V(0, 0, 0),
     /* everything left of x exists; Infinity builds the lot, now = no animation */
     build(x, now) { front = x; if (now) { for (const p of parts) p.r = 1; postRise.fill(1); rising = true; } },
-    pearl(o) { pearl.visible = !!o; if (o) { pearl.position.set(o.x, o.y, o.z); pearl.scale.set(o.r * (o.squash ?? 1), o.r / (o.squash ?? 1), o.r * (o.squash ?? 1)); pearl.rotation.y = o.spin; } },
+    topping, pearl(o) { pearl.visible = !!o; if (o) { pearl.position.set(o.x, o.y, o.z); pearl.scale.set(o.r * (o.squash ?? 1), o.r / (o.squash ?? 1), o.r * (o.squash ?? 1)); pearl.rotation.y = o.spin; } },
     jump() { view.target.copy(want.target); view.dist = want.dist; view.ox = want.ox; view.oy = want.oy; },
     want(o) { Object.assign(want, o); },
     where(m) { const p = locate(m); return p ? p.clone() : null; },

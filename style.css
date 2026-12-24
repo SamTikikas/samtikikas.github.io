@@ -51,6 +51,7 @@ h1{font-size:clamp(44px,min(6.1vw,10.6svh),112px);line-height:.95}h1 span{displa
 
 .phone{padding:clamp(20px,2.6vw,40px);border:3px solid var(--ink);border-radius:34px;background:#fff;display:grid;gap:18px;box-shadow:0 10px 0 var(--ink)}
 .ptitle{display:flex;justify-content:space-between;font:750 26px/1 "Funnel Display",sans-serif;letter-spacing:-.02em}.ptitle span{font:600 16px/1.6 "Funnel Sans",sans-serif;letter-spacing:0}
+.pizza{width:min(62%,220px);justify-self:center;transition:transform .7s cubic-bezier(.2,.8,.2,1)}.pizza g{opacity:0;transition:opacity .25s}[data-p="0"] .p0,[data-p="1"] .p1,[data-p="2"] .p2{opacity:1}[data-p="1"] .pizza{transform:rotate(60deg)}[data-p="2"] .pizza{transform:rotate(120deg)}
 .days{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.days button{min-height:52px;border:2px solid var(--ink);border-radius:12px;background:none;font-weight:650;cursor:pointer;padding:0 4px}.days [aria-pressed=true]{background:var(--yellow)}
 .slot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 14px;padding:18px 20px;border-radius:14px;background:#e6eaff;font-size:20px;transition:background-color .25s}[data-s=saved] .slot{background:#ffe9a3}[data-s=booked] .slot{background:#b9f0d6}.phone .btn{min-height:58px;font-size:20px;border-radius:14px}.phone .btn:disabled{opacity:1;background:#fff;color:var(--ink);cursor:default}
 
@@ -115,3 +116,4 @@ footer{display:flex;flex-wrap:wrap;gap:4px 34px;padding:22px var(--gut) 30px;fon
 @media(max-width:700px){#track{aspect-ratio:auto;height:680px}}
 @media(max-width:700px){.plan button{grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;padding:9px 0 12px}.lane{grid-column:1/-1;height:20px}.took{margin-left:0;width:100%}#plan-note{min-height:3em}}
 @media(max-width:900px){.crew{grid-template-columns:minmax(0,1fr)}}@media(max-width:480px){.desk pre{font-size:14.5px;white-space:pre-wrap;overflow-wrap:anywhere}.desk pre span{width:auto;padding-left:34px;text-indent:-28px}}
+@media(max-width:380px){.days{gap:6px}.days button{font-size:13px;padding:0}.phone{padding:16px}}

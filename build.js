@@ -1,26 +1,28 @@
 // The code the agents "write" in Intelligence. The page shows these functions as they are, and really runs the tests on them.
-export function draft(booking, bank) {
-  bank.refund(booking.deposit)
-  booking.status = 'cancelled'
+// The bug is a real JavaScript trap: indexOf gives -1 when nothing is found, and splice(-1, 1) removes the last item.
+export function draft(order, kitchen) {
+  const place = kitchen.indexOf(order)
+  kitchen.splice(place, 1)
 }
-export function fixed(booking, bank) {
-  if (booking.status === 'cancelled') return
-  bank.refund(booking.deposit)
-  booking.status = 'cancelled'
+export function fixed(order, kitchen) {
+  const place = kitchen.indexOf(order)
+  if (place === -1) return
+  kitchen.splice(place, 1)
 }
-export function careful(booking, bank, sure) {
+export function careful(order, kitchen, sure) {
   if (!sure) return
-  if (booking.status === 'cancelled') return
-  bank.refund(booking.deposit)
-  booking.status = 'cancelled'
+  const place = kitchen.indexOf(order)
+  if (place === -1) return
+  kitchen.splice(place, 1)
 }
-export const start = (deposit = 500) => ({ booking: { status: 'booked', deposit }, bank: { paid: 0, refund(n) { this.paid += n; } } });
-const after = (cancel, deposit, taps, sure = true) => { const { booking, bank } = start(deposit); for (let i = 0; i < taps; i++) cancel(booking, bank, sure); return { status: booking.status, paid: bank.paid }; };
+export const start = () => ['Asha', 'You', 'Ravi', 'Meera'];
+export const after = (cancel, taps, kitchen = start(), sure = true) => { for (let i = 0; i < taps; i++) cancel('You', kitchen, sure); return kitchen; };
+export const hurt = cancel => { const left = after(cancel, 2); return start().filter(n => n !== 'You' && !left.includes(n)); }; // who loses a pizza when you tap twice
 export const TESTS = [
-  ['One tap cancels the booking', c => after(c, 500, 1).status === 'cancelled'],
-  ['The ₹500 deposit comes back', c => after(c, 500, 1).paid === 500],
-  ['No deposit, no refund', c => after(c, 0, 1).paid === 0],
-  ['Two quick taps refund only once', c => after(c, 500, 2).paid === 500],
+  ['One tap cancels your pizza', c => !after(c, 1).includes('You')],
+  ['Everyone else still gets theirs', c => after(c, 1).length === 3],
+  ['It works when yours is the only one', c => after(c, 1, ['You']).length === 0],
+  ['Two quick taps cancel only one', c => after(c, 2).length === 3],
 ];
-export const ASK_FIRST = ['Nothing happens without a yes', c => { const r = after(c, 500, 1, false); return r.status === 'booked' && r.paid === 0; }];
+export const ASK_FIRST = ['Nothing happens without a yes', c => after(c, 1, start(), false).length === 4];
 export const check = (cancel, tests = TESTS) => tests.map(([name, run]) => ({ name, ok: run(cancel) }));
