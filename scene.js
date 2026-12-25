@@ -119,15 +119,8 @@ export function createScene(canvas, sys, labelBox, onBreak) {
     rising = left > 0;
   }
 
-  /* the visitor's order rolls through as the pizza they picked: the drawing on the phone, laid on a disc */
-  const art = document.createElement('canvas'); art.width = art.height = 512;
-  const skin = new T.CanvasTexture(art); skin.colorSpace = T.SRGBColorSpace; skin.anisotropy = 8;
-  const crust = new T.MeshStandardMaterial({ color: '#e08a2b', roughness: .6 }), pearl = new T.Mesh(new T.CylinderGeometry(1, .92, .26, 56), [crust, new T.MeshStandardMaterial({ map: skin, roughness: .55 }), crust]);
-  pearl.castShadow = true; pearl.rotation.x = .3; scene.add(pearl);
-  function topping(svg, n) {
-    const copy = svg.cloneNode(true); copy.querySelectorAll(`g:not(.p${n})`).forEach(g => g.remove()); copy.setAttribute('width', 512); copy.setAttribute('height', 512); copy.setAttribute('viewBox', '4 4 192 192');
-    const img = new Image(); img.onload = () => { art.getContext('2d').drawImage(img, 0, 0, 512, 512); skin.needsUpdate = true; }; img.src = 'data:image/svg+xml,' + encodeURIComponent(new XMLSerializer().serializeToString(copy));
-  }
+  /* the visitor's own request: one blue sphere among the white ones */
+  const pearl = new T.Mesh(ball(1, 48), new T.MeshPhysicalMaterial({ color: '#2f4bff', emissive: '#1a2fe0', emissiveIntensity: .55, roughness: .12, clearcoat: 1 })); pearl.castShadow = true; scene.add(pearl);
 
   /* marbles and debris */
   const MAX = 90, marbles = new T.InstancedMesh(ball(.34, 26), new T.MeshPhysicalMaterial({ roughness: .16, clearcoat: 1, clearcoatRoughness: .08 }), MAX);
@@ -171,7 +164,7 @@ export function createScene(canvas, sys, labelBox, onBreak) {
     vec: () => V(0, 0, 0),
     /* everything left of x exists; Infinity builds the lot, now = no animation */
     build(x, now) { front = x; if (now) { for (const p of parts) p.r = 1; postRise.fill(1); rising = true; } },
-    topping, pearl(o) { pearl.visible = !!o; if (o) { pearl.position.set(o.x, o.y, o.z); pearl.scale.set(o.r * (o.squash ?? 1), o.r / (o.squash ?? 1), o.r * (o.squash ?? 1)); pearl.rotation.y = o.spin; } },
+    pearl(o) { pearl.visible = !!o; if (o) { pearl.position.set(o.x, o.y, o.z); pearl.scale.set(o.r * (o.squash ?? 1), o.r / (o.squash ?? 1), o.r * (o.squash ?? 1)); pearl.rotation.y = o.spin; } },
     jump() { view.target.copy(want.target); view.dist = want.dist; view.ox = want.ox; view.oy = want.oy; },
     want(o) { Object.assign(want, o); },
     where(m) { const p = locate(m); return p ? p.clone() : null; },

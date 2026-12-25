@@ -2,12 +2,13 @@
 
 My portfolio: **https://samtikikas.github.io/**
 
-One pizza order travels through six layers of a digital product. Every demo runs in your browser.
+One night, six layers of a digital product, and a lot going wrong. Every demo runs in your browser.
 
-- **Intelligence** (`build.js`): AI agents add a cancel button. The agents are scripted, but the tests really run and really catch the bug.
+- **Intelligence** (`guard.js`): AI agents prepare a proposal. The agents are scripted, but the guard that limits them is real code.
+- **The morning report** (`report.js`): counts what you did during the night. Nothing is made up.
 - **Orchestration** (`plan.js`): works out which jobs can run together.
 - **Infrastructure** (`sim.js`, `scene.js`): a 3D marble machine with load balancing, queues and failover.
-- **Reliability** (`chaos.js`, `chaos-view.js`): break a pizza-ordering app and watch it recover.
+- **Reliability** (`chaos.js`, `chaos-view.js`): break the system and watch it recover.
 
 Plain HTML, CSS and JavaScript, with no build step. Three.js is in `vendor/` under its MIT licence.
 
