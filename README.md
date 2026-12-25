@@ -2,10 +2,12 @@
 
 My portfolio: **https://samtikikas.github.io/**
 
-One night, six layers of a digital product, and a lot going wrong. Every demo runs in your browser.
+- **Front page** (`index.html`): who I am, one night in a product, three projects, and how to reach me.
+- **Engineering Lab** (`lab.html`): five simulations you can break, one billing design and three decisions from my work.
 
-- **Intelligence** (`guard.js`): AI agents prepare a proposal. The agents are scripted, but the guard that limits them is real code.
-- **The morning report** (`report.js`): counts what you did during the night. Nothing is made up.
+In the Lab:
+
+- **Intelligence** (`guard.js`): the agents are scripted, but the guard that limits them is real code.
 - **Orchestration** (`plan.js`): works out which jobs can run together.
 - **Infrastructure** (`sim.js`, `scene.js`): a 3D marble machine with load balancing, queues and failover.
 - **Reliability** (`chaos.js`, `chaos-view.js`): break the system and watch it recover.

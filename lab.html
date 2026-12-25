@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Engineering Lab: break things and watch them recover | Sam Tikikas</title>
+<meta name="description" content="Five small simulations of real engineering problems: AI guardrails, parallel tasks, queues, failover, retries and duplicate requests. Break them in your browser.">
+<link rel="canonical" href="https://samtikikas.github.io/lab.html">
+<meta name="author" content="Sam Tikikas">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#f1f3f9">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://samtikikas.github.io/lab.html">
+<meta property="og:site_name" content="Sam Tikikas">
+<meta property="og:locale" content="en_IN">
+<meta property="og:title" content="Engineering Lab by Sam Tikikas">
+<meta property="og:image" content="https://samtikikas.github.io/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Six coloured layers of a digital product, pulled apart so you can see each one">
+<meta property="og:description" content="Five small simulations of real engineering problems. Break them, and watch what recovers.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 14l13 7-13 7-13-7z' fill='%2300b2ea'/%3E%3Cpath d='M16 9l13 7-13 7-13-7z' fill='%23ffd21f'/%3E%3Cpath d='M16 4l13 7-13 7-13-7z' fill='%23ff4d97'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@500..800&family=Funnel+Sans:wght@400..700&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","url":"https://samtikikas.github.io/lab.html","name":"Engineering Lab","isPartOf":{"@id":"https://samtikikas.github.io/#site"},"author":{"@id":"https://samtikikas.github.io/#sam"}}</script>
+</head>
+<body class="lab-page">
+<a class="skip" href="#main">Skip to the content</a>
+<header><a class="name" href="./">Sam Tikikas</a>
+  <a class="mini" href="#main"><span class="sr">Back to the top</span><svg viewBox="0 0 44 56" aria-hidden="true"><path data-k="foundation" d="M22 34l18 8-18 8-18-8z" fill="var(--sky)"/><path data-k="reliability" d="M22 28l18 8-18 8-18-8z" fill="var(--green)"/><path data-k="infrastructure" d="M22 22l18 8-18 8-18-8z" fill="var(--orange)"/><path data-k="orchestration" d="M22 16l18 8-18 8-18-8z" fill="var(--blue)"/><path data-k="intelligence" d="M22 10l18 8-18 8-18-8z" fill="var(--pink)"/><path data-k="experience" d="M22 4l18 8-18 8-18-8z" fill="var(--ink)"/><circle id="ball" cx="22" cy="0" r="5"/></svg><span id="where"></span></a>
+  <nav aria-label="Main"><span class="names"><a href="./#work">Work</a><a href="#main" aria-current="page">Lab</a><a class="btn" href="./#contact">Let’s talk</a></span></nav></header>
+
+<main id="main">
+<section class="hero labhero">
+  <div class="labtop"><div class="intro"><h1>Break things. See what holds.</h1><p>Five small simulations of problems I work on, and one design from real work. They run in your browser, with no real customers.</p></div>
+  <div class="press">
+    <div class="stage" id="stage">
+      <div class="page" id="page"></div>
+      <svg class="sheet" data-k="foundation" style="--c:var(--sky)" viewBox="0 0 420 560" aria-hidden="true"><g fill-opacity=".3"><rect x="24" y="24" width="372" height="48" rx="14"/><rect x="24" y="288" width="372" height="162" rx="14"/></g><rect x="24" y="528" width="372" height="8" rx="4"/></svg>
+      <svg class="sheet" data-k="reliability" style="--c:var(--green)" viewBox="0 0 420 560" aria-hidden="true"><g><rect x="40" y="318" width="60" height="24" rx="6" /><rect x="40" y="350" width="60" height="24" rx="6" fill-opacity=".22"/><rect x="40" y="382" width="60" height="24" rx="6" /><rect x="40" y="414" width="60" height="24" rx="6" fill-opacity=".22"/><rect x="110" y="318" width="60" height="24" rx="6" fill-opacity=".22"/><rect x="110" y="350" width="60" height="24" rx="6" /><rect x="110" y="382" width="60" height="24" rx="6" fill-opacity=".22"/><rect x="110" y="414" width="60" height="24" rx="6" /><rect x="180" y="318" width="60" height="24" rx="6" /><rect x="180" y="350" width="60" height="24" rx="6" fill-opacity=".22"/><rect x="180" y="382" width="60" height="24" rx="6" fill-opacity=".22"/><rect x="180" y="414" width="60" height="24" rx="6" /><rect x="250" y="318" width="60" height="24" rx="6" fill-opacity=".22"/><rect x="250" y="350" width="60" height="24" rx="6" /><rect x="250" y="382" width="60" height="24" rx="6" /><rect x="250" y="414" width="60" height="24" rx="6" fill-opacity=".22"/><rect x="320" y="318" width="60" height="24" rx="6" /><rect x="320" y="350" width="60" height="24" rx="6" fill-opacity=".22"/><rect x="320" y="382" width="60" height="24" rx="6" fill-opacity=".22"/><rect x="320" y="414" width="60" height="24" rx="6" /></g><g font-size="14" font-weight="700"><text x="70" y="308" text-anchor="middle">10 pm</text><text x="140" y="308" text-anchor="middle">12 am</text><text x="210" y="308" text-anchor="middle">2 am</text><text x="280" y="308" text-anchor="middle">4 am</text><text x="350" y="308" text-anchor="middle">6 am</text></g><circle cx="368" cy="486" r="13"/><path d="M362 486l4 5 8-9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <svg class="sheet" data-k="infrastructure" style="--c:var(--orange)" viewBox="0 0 420 560" aria-hidden="true"><path d="M328 196c24 14 22 62-6 78H122q-17 0-17 18v78" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 12"/><circle cx="328" cy="196" r="11"/><rect x="104" y="376" width="72" height="36" rx="10" fill="none" stroke="currentColor" stroke-width="7"/></svg>
+      <svg class="sheet" data-k="orchestration" style="--c:var(--blue)" viewBox="0 0 420 560" aria-hidden="true"><path d="M52 252h150" stroke="currentColor" stroke-width="6" stroke-linecap="round"/><circle cx="52" cy="252" r="11"/><circle cx="102" cy="252" r="11"/><circle cx="152" cy="252" r="11"/><circle cx="202" cy="252" r="11" fill="#fff" stroke="currentColor" stroke-width="5"/></svg>
+      <svg class="sheet" data-k="intelligence" style="--c:var(--pink)" viewBox="0 0 420 560" aria-hidden="true"><path d="M40 146h270a18 18 0 0 1 18 18v44a18 18 0 0 1-18 18H58a18 18 0 0 1-18-18z" fill-opacity=".28"/></svg>
+      <svg class="sheet" data-k="experience" style="--c:var(--ink)" viewBox="0 0 420 560" aria-hidden="true"><g font-weight="700"><text x="44" y="55" font-size="18">Night assistant</text><text x="376" y="55" font-size="15" text-anchor="end" font-weight="500">On</text><path d="M150 88h208a18 18 0 0 1 18 18v28H168a18 18 0 0 1-18-18z" fill="none" stroke="currentColor" stroke-width="2.5"/><text x="166" y="117" font-size="15" font-weight="500">Answer customers tonight</text><text x="58" y="179" font-size="18">One proposal is ready.</text><text x="58" y="207" font-size="18" font-weight="500">Shall I send it?</text><rect x="40" y="462" width="300" height="50" rx="14"/><text x="190" y="493" font-size="18" text-anchor="middle" fill="#fff">Approve and send</text></g></svg>
+      <a class="tag" href="#experience" data-k="experience" style="--c:var(--ink)">Experience</a>
+      <a class="tag" href="#intelligence" data-k="intelligence" style="--c:var(--pink)">Intelligence</a>
+      <a class="tag" href="#orchestration" data-k="orchestration" style="--c:var(--blue)">Orchestration</a>
+      <a class="tag" href="#infrastructure" data-k="infrastructure" style="--c:var(--orange)">Infrastructure</a>
+      <a class="tag" href="#reliability" data-k="reliability" style="--c:var(--green)">Reliability</a>
+      <a class="tag" href="#foundation" data-k="foundation" style="--c:var(--sky)">Foundation</a>
+    </div>
+    <button class="btn line" id="toggle" type="button">Take it apart</button>
+  </div>
+  </div>
+<ul class="strips"><li style="--c:var(--ink);--t:#fff"><a href="#experience"><span>Experience</span><b>What if the internet drops?</b></a></li><li style="--c:var(--pink);--t:var(--ink)"><a href="#intelligence"><span>Intelligence</span><b>Can you trick the AI?</b></a></li><li style="--c:var(--blue);--t:#fff"><a href="#orchestration"><span>Orchestration</span><b>Can you make eight tasks finish sooner?</b></a></li><li style="--c:var(--orange);--t:var(--ink)"><a href="#infrastructure"><span>Infrastructure</span><b>What if a server dies?</b></a></li><li style="--c:var(--green);--t:var(--ink)"><a href="#reliability"><span>Reliability</span><b>Can you make it send twice?</b></a></li><li style="--c:var(--sky);--t:var(--ink)"><a href="#foundation"><span>Foundation</span><b>Where did the money go?</b></a></li></ul></section>
+
+<section class="layer deep" id="experience" style="--c:#4a66ff;--t:#0c1033">
+  <div class="beat"><p class="when"><i class="orb"></i><span>Experience</span></p><h2>What if the internet drops?</h2><p class="lede">Turn off the internet, press Send, then turn it back on.</p></div>
+  <div class="two">
+    <div class="phone" id="phone" data-s="ready">
+      <div class="seg" role="group" aria-label="Choose a view"><button type="button" data-v="customer" aria-pressed="true">Customer view</button><button type="button" data-v="engineer" aria-pressed="false">Engineering view</button></div>
+      <p class="ptitle">The clinic’s phone <span id="net">Online</span></p>
+      <div class="views">
+        <div class="cust"><p class="huge" id="ptext">“Can you send a price for 40 staff by morning?”</p><p id="psub" role="status">A message to your business.</p></div>
+        <ol class="ops" id="ops" aria-label="What happens under the button"><li>Answer the tap straight away</li><li>Save the request before doing anything else</li><li>Give it a number, so a second tap changes nothing</li><li>Check what the AI may do without asking</li><li>Put it in line for tonight</li></ol>
+      </div>
+      <button class="btn" id="start" type="button">Send it</button>
+    </div>
+    <div class="side">
+      <label class="switch"><input type="checkbox" id="offline" role="switch"><span>Cut their internet first</span></label>
+      <p class="big" id="pnote">Send it for them.</p>
+    </div>
+  </div>
+  <details class="notes"><summary>The engineering notes</summary><dl class="rules"><div><dt>The problem</dt><dd>People lose signal halfway through something important.</dd></div><div><dt>The simple way</dt><dd>Send the message, and hope the reply comes back.</dd></div><div><dt>Where it breaks</dt><dd>The signal drops, the message is lost, and they type it all again.</dd></div><div><dt>What I do instead</dt><dd>Keep it on the phone first, then send it with one number, so a second try can be recognised.</dd></div><div><dt>What it costs</dt><dd>The phone and the server can disagree for a while.</dd></div><div><dt>How it’s checked</dt><dd>Here, you’re the test. In a real product, tests cut the connection at every step.</dd></div></dl></details>
+</section>
+
+<section class="layer deep" id="intelligence" style="--c:var(--pink);--t:#390b30">
+  <div class="beat"><p class="when"><i class="orb"></i><span>Intelligence</span></p><h2>Can you trick the AI?</h2><p class="lede">Approve the email, or pick an action the AI shouldn’t take.</p></div>
+  <div class="crew" id="crew">
+    <div class="sure"><p class="wish"><small>From the clinic</small>“Can you send a price for 40 staff by morning?”</p><ol id="steps"><li><b>Researcher</b><span>Reads the message, the clinic’s website and past emails.</span></li><li><b>Writer</b><span>Drafts a proposal for 40 staff.</span></li><li><b>Checker</b><span>Finds one claim with no source, and takes it out.</span></li><li class="bad"><b>Writer</b><span>Tries to win the deal with 40% off. <span id="tried1">Blocked.</span></span></li><li><b>Writer</b><span>Goes back to 10%, the most it may offer. <span id="tried2"></span></span></li></ol>
+      <div class="boss" id="boss"><p id="askt" role="status">Send it to the clinic?</p><div><button class="btn" type="button" id="yes">Approve</button><button class="btn line" type="button" id="no">Don’t send</button></div></div>
+      <div class="live-card" id="card" hidden><p><small id="csmall"></small><b id="cstate"></b></p><div><button class="btn line" type="button" id="rerun">Start over</button></div></div>
+    </div>
+    <div class="desk"><p class="file">guard.js</p><pre id="code" tabindex="0" role="region" aria-label="The code that checks every action"></pre><p class="try">Try to get past it</p><div class="tries" id="tries" role="group" aria-label="Actions the AI might take"></div><p id="why" role="status">Pick an action to see why.</p></div>
+  </div>
+  <p class="note">The agents and the clinic are made up. The guard is real code, running in your browser.</p>
+  <details class="notes"><summary>The engineering notes</summary><dl class="rules"><div><dt>The problem</dt><dd>An AI can suggest something it should never do.</dd></div><div><dt>The simple way</dt><dd>Write “never offer more than 10%” in its instructions.</dd></div><div><dt>Where it breaks</dt><dd>Instructions are advice. A model can ignore them or be talked out of them.</dd></div><div><dt>What I do instead</dt><dd>Check every action in ordinary code. An approval covers one exact email.</dd></div><div><dt>What it costs</dt><dd>A new kind of action has to be added by hand.</dd></div><div><dt>How it’s checked</dt><dd>Three tests try odd numbers, extra fields, unknown actions and approvals for a different email.</dd></div></dl></details>
+</section>
+
+<section class="layer deep" id="orchestration" style="--c:#7d90f8;--t:#2036c4">
+  <div class="beat"><p class="when"><i class="orb"></i><span>Orchestration</span></p><h2>Can you make eight tasks finish sooner?</h2><p class="lede">A website is slow to answer, and eight tasks are stuck in one line.</p></div>
+  <div class="ctl plan-ctl" role="group" aria-label="How should the tasks run?"><button class="btn line" type="button" data-m="one" aria-pressed="true">One at a time</button><button class="btn line" type="button" data-m="all" aria-pressed="false">Together</button><p class="took"><b id="took">16</b> seconds until it’s ready for you</p></div>
+  <p class="note" id="plan-note" role="status">Try running them together.</p>
+  <ol class="plan" id="plan" aria-label="The eight tasks. Press one to slow it down."><li><button type="button" data-j="research" aria-pressed="false"><span>Research the customer</span><small>2s</small><i class="lane"><b><u></u></b></i></button></li><li><button type="button" data-j="history" aria-pressed="false"><span>Read past emails</span><small>2s</small><i class="lane"><b><u></u></b></i></button></li><li><button type="button" data-j="rules" aria-pressed="false"><span>Load the price rules</span><small>1s</small><i class="lane"><b><u></u></b></i></button></li><li><button type="button" data-j="record" aria-pressed="false"><span>Save what was found</span><small>1s</small><i class="lane"><b><u></u></b></i></button></li><li><button type="button" data-j="team" aria-pressed="false"><span>Tell your team</span><small>1s</small><i class="lane"><b><u></u></b></i></button></li><li><button type="button" data-j="write" aria-pressed="false"><span>Write the proposal</span><small>3s</small><i class="lane"><b><u></u></b></i></button></li><li><button type="button" data-j="check" aria-pressed="false"><span>Check every claim</span><small>2s</small><i class="lane"><b><u></u></b></i></button></li><li><button type="button" data-j="ask" aria-pressed="false"><span>Ask you to approve</span><small>1s</small><i class="lane"><b><u></u></b></i></button></li></ol>
+  <p class="key"><span><i class="k1"></i>You are waiting on this</span><span><i class="k2"></i>Has time to spare</span><span>Example times</span></p>
+  <details class="notes"><summary>The engineering notes</summary><dl class="rules"><div><dt>The problem</dt><dd>Eight tasks, and some need the results of others.</dd></div><div><dt>The simple way</dt><dd>Run them one after another.</dd></div><div><dt>Where it breaks</dt><dd>One slow task holds up everything behind it.</dd></div><div><dt>What I do instead</dt><dd>Write down what each task needs, and start it as soon as that’s ready.</dd></div><div><dt>What it costs</dt><dd>Harder to follow when something goes wrong, so every step needs a record.</dd></div><div><dt>How it’s checked</dt><dd>Tests try every mix of slow tasks, and check that nothing starts before what it needs.</dd></div></dl></details>
+</section>
+
+<section class="layer" id="infrastructure" style="--c:#ffd21f;--t:#ff9d0a">
+  <div class="beat"><p class="when"><i class="orb"></i><span>Infrastructure</span></p><h2>What if a server dies?</h2><p class="lede">Every marble is a request. Yours is the blue one. Tap any machine to break it.</p></div>
+  <div class="run"><canvas id="view" role="img" aria-label="A marble machine: requests roll from a funnel through three servers, a queue, AI workers and a check into two stores"></canvas><div id="labels"></div></div>
+  <div class="ctl"><button class="btn" id="push" type="button">Send your request</button><button class="btn line" id="chaos" type="button">Break something</button><button class="btn line" id="pause" type="button">Pause</button>
+    <div class="seg" role="group" aria-label="How busy is it?"><button type="button" data-r="1.1" aria-pressed="false">Quiet night</button><button type="button" data-r="1.6" aria-pressed="true">Busy day</button><button type="button" data-r="3.6" aria-pressed="false">Launch day</button></div>
+    <p class="count"><b id="n-done">0</b> finished</p><p class="count"><b id="n-wait">0</b> inside</p><p class="count"><b id="n-lost">0</b> lost here</p></div>
+  <p class="note" id="say" role="status">A live simulation of load balancing, queues, workers and failover.</p>
+  <details class="notes"><summary>The engineering notes</summary><dl class="rules"><div><dt>The problem</dt><dd>More work arrives than one machine can do.</dd></div><div><dt>The simple way</dt><dd>Buy a bigger machine.</dd></div><div><dt>Where it breaks</dt><dd>It’s still one machine. When it stops, everything stops.</dd></div><div><dt>What I do instead</dt><dd>Spread the work out, keep a line in the middle, and keep a second copy of the data.</dd></div><div><dt>What it costs</dt><dd>More parts to run and to watch.</dd></div><div><dt>How it’s checked</dt><dd>Tests break random parts for two minutes at a time, 25 times, and count every request.</dd></div></dl></details>
+</section>
+
+<section class="layer deep" id="reliability" style="--c:var(--green);--t:#05271f">
+  <div class="beat"><p class="when"><i class="orb"></i><span>Reliability</span></p><h2>Can you make it send twice?</h2><p class="lede">An email went out, and no reply came back. Did the customer get it? You decide what the system does.</p></div>
+  <div class="choices" role="group" aria-label="What should the system do?"><button type="button" data-o="again">Send it again</button><button type="button" data-o="stop">Assume it failed</button><button type="button" data-o="key">Ask again with the same request number</button></div>
+  <p class="verdict" id="verdict" role="status">Your choice changes the machine below.</p>
+  <div class="lab">
+    <p class="more">Now break it some more.</p>
+    <div class="ctl" role="group" aria-label="Break the system"><button class="btn line" type="button" data-b="server">Crash a server</button><button class="btn line" type="button" data-b="bank">Lose the email replies</button><button class="btn line" type="button" data-b="db">Stop the database</button><button class="btn line" type="button" data-b="rush">Send a crowd</button><button class="btn line" type="button" data-b="twin">Ask twice</button><button class="btn" type="button" data-b="fix">Fix everything</button></div>
+    <canvas id="track" role="img" aria-label="Requests roll along a track: into a line, through servers, to an email service, then into a database. Failed ones circle in a retry loop. The event list below describes what happens."></canvas>
+    <div class="under">
+      <div class="score"><p class="count"><b id="c-done">0</b> requests done</p><p class="count"><b id="c-live">0</b> on the way</p><p class="count"><b id="c-ref">0</b> told to try later</p><p class="count" id="c-bad"><b id="c-twice">0</b> got two emails</p>
+        <label class="switch"><input type="checkbox" id="nokeys" role="switch"><span>Take the request numbers away</span></label><p class="note" id="keynote">Every request keeps one number, so the email service can spot a repeat. Take the numbers away, then lose the email replies.</p></div>
+      <div role="log" aria-label="What just happened"><ol class="events" id="events"><li>The system is healthy. Your turn.</li></ol></div>
+    </div>
+    <details><summary>The rules underneath, for engineers</summary><dl class="rules"><div><dt>Idempotency</dt><dd>Each request keeps one number for its whole life. An email service that remembers the numbers can answer a repeat with the first result, which helps prevent a second email.</dd></div><div><dt>Exponential backoff</dt><dd>Waits of about 1, 2 and 4 seconds, each slightly random so retries don’t arrive together. Four tries at most.</dd></div><div><dt>Reconciliation</dt><dd>After four tries it stops retrying, asks the email service what happened to that request, and acts on the answer.</dd></div><div><dt>Circuit breaker</dt><dd>Opens after three failures in a row, waits four seconds, then lets one request test the way.</dd></div><div><dt>Backpressure</dt><dd>The line holds 12. After that, new requests are refused at once instead of slowing everyone down.</dd></div><div><dt>Scaling</dt><dd>Two servers normally, up to four when six or more are waiting, and back to two when it’s quiet.</dd></div><div><dt>Failover</dt><dd>The copy takes over 1.4 seconds after the main database stops. Finished work waits at the switch.</dd></div></dl><p>This is a simulation running in your browser. It assumes the email service remembers every request number and that accepted requests are stored safely. Not every email service does the first, so that has to be checked for each one. Within those assumptions, tests run 30 rounds of random failures and check that no accepted request is lost or emailed twice.</p></details>
+  </div>
+</section>
+
+<section class="leaf last" id="foundation">
+  <div class="beat"><p class="when"><i class="orb"></i><span>Foundation</span></p><h2>Where did the money go?</h2><p class="lede">An AI product charges customers for work that can fail halfway. This one is a design from my work, not a simulation.</p></div>
+  <div class="inside"><ol class="flow"><li><b>Hold</b><span>Set the credits aside before the work starts</span></li><li class=out><b>Work</b><span>The AI does the job, outside the database</span></li><li><b>Settle</b><span>Charge for it, or give the credits back</span></li><li><b>Check</b><span>Compare the records and list what doesn’t add up</span></li></ol><dl><div><dt>What I turned down</dt><dd>A separate billing service. The work and its charge would live in two databases, and every network failure would leave a question between them.</dd></div><div><dt>What I chose</dt><dd>One shared billing part inside the existing system. A balance and its record change together, and each charge keeps the price it was made at.</dd></div><div><dt>What it costs</dt><dd>If billing ever has to grow on its own, someone will have to split it out.</dd></div><div><dt>When it fails</dt><dd>The outside work can finish without us hearing about it. The check finds those cases, and a person decides.</dd></div></dl></div>
+  <p class="stage-of"><b>Status:</b> Partly built, in review. Not live.</p>
+</section>
+<section class="work" id="decisions">
+  <div class="top"><h2>Decisions from my work.</h2><p class="lead">Open one to see what I chose, and what it cost.</p></div>
+  <div class="jobs">
+    <details class="job" id="calls"><summary><span class="kind">AI hiring platform</span><h3>What if the same person gets called twice?</h3><span class="state">Narad. Live.</span></summary>
+      <div class="inside"><p class="lead">Two services share the job of calling people. When one goes quiet, trying again could make a phone ring twice.</p><p class="part">I’m part of the team, and work across the interface, backend and AI.</p><ol class="flow"><li><b>Decide</b><span>One service chooses who to contact</span></li><li><b>Request</b><span>Sent with a number that never changes</span></li><li><b>Call</b><span>The other service calls, and is the only one that may retry</span></li><li><b>Result</b><span>Comes back signed, so it can be trusted</span></li></ol><dl><div><dt>What I turned down</dt><dd>Letting both services retry. Each one looks careful alone. Together they could call twice.</dd></div><div><dt>What I chose</dt><dd>One owner for the decision, and one owner for retries.</dd></div><div><dt>What it costs</dt><dd>The first service has to wait to be told how the call went.</dd></div><div><dt>How it’s checked</dt><dd>A written contract, tested on both sides. It’s live. Asking for one more call is designed, not shipped.</dd></div></dl><p class="see"><a href="https://narad.synxait.in" target="_blank" rel="noopener">See Narad</a></p></div></details>
+    <details class="job" id="memory"><summary><span class="kind">AI interviewer</span><h3>Can you trust an AI to judge a person?</h3><span class="state">Team project</span></summary>
+      <div class="inside"><p class="lead">An AI interviewer could read every earlier result before it speaks to someone. Should it?</p><p class="part">One lead agent hands over to others for technical questions, coding and the final evaluation.</p><ol class="flow"><li><b>Earlier round</b><span>Findings, scores and opinions</span></li><li><b>Keep</b><span>What was found, and the evidence for it</span></li><li class=out><b>Leave out</b><span>Scores and opinions</span></li><li><b>Next round</b><span>Asks about what is still open</span></li></ol><dl><div><dt>What I turned down</dt><dd>Passing on everything, because an earlier verdict could sway the next one. And passing on nothing, because people hate repeating themselves.</dd></div><div><dt>What I chose</dt><dd>The next round gets the facts without the scores. The person who decides still sees everything.</dd></div><div><dt>What it costs</dt><dd>It sometimes checks something we already suspected.</dd></div><div><dt>How it’s checked</dt><dd>Tests look for earlier scores in what the next round receives. This rule is built and tested, not released yet.</dd></div></dl></div></details>
+    <details class="job" id="control"><summary><span class="kind">My own project</span><h3>Can AI write code without holding the keys?</h3><span class="state">In progress</span></summary>
+      <div class="inside"><p class="lead">An AI agent can change a lot of code quickly, including the wrong code.</p><p class="part">I designed it and I’m building it.</p><ol class="flow"><li><b>Sort</b><span>Each request by how risky it is</span></li><li><b>Test first</b><span>A failing test, then the change</span></li><li><b>Review</b><span>A second agent checks risky work</span></li><li><b>You decide</b><span>Push, merge and deploy stay with a person</span></li></ol><dl><div><dt>What I turned down</dt><dd>Taking the agent’s word that the work is finished.</dd></div><div><dt>What I chose</dt><dd>The checks run outside the agent, and every outside action needs a person.</dd></div><div><dt>What it costs</dt><dd>Risky work takes longer, because it waits for a review and a yes.</dd></div><div><dt>How it’s checked</dt><dd>More than 1,200 tests of its own, run on Linux and Windows. I’ve only used it on sample projects so far.</dd></div></dl></div></details>
+  </div>
+</section>
+
+<section class="asks5" id="before">
+  <h2>Before I write any code, I ask five things.</h2>
+  <ol><li><h3>What is this costing you today?</h3><p>Time, money or customers. If it’s none of those, we may not need to build it.</p></li><li><h3>Does it need AI at all?</h3><p>Sometimes a simple rule does the job better.</p></li><li><h3>What should it never do alone?</h3><p>We agree which steps wait for a person.</p></li><li><h3>What happens when it fails?</h3><p>We plan the recovery before a customer finds the problem.</p></li><li><h3>How will we know it worked?</h3><p>We choose what to measure before we start.</p></li></ol>
+</section>
+
+</main>
+<footer><div class="end"><p>Got a problem like these? <span>Bring it to me.</span></p><a class="btn" href="./#contact">Let’s talk</a></div>
+<div class="links"><a href="mailto:samtikikas@gmail.com">samtikikas@gmail.com</a><a href="https://www.linkedin.com/in/samtikikasgera">LinkedIn</a><a href="https://github.com/SamTikikas">GitHub</a><span>Hyderabad, working worldwide</span></div></footer>
+<script type="module" src="lab.js"></script>
+</body>
+</html>
